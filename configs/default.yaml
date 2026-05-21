@@ -1,0 +1,43 @@
+broker:
+  host: localhost
+  port: 1883
+
+# Uncomment for TLS (port 8883)
+# tls:
+#   enabled: true
+#   ca_cert: certs/ca.pem
+#   client_cert: certs/client.pem
+#   client_key: certs/client.key
+#   verify_peer: true
+#   verify_hostname: true
+
+client_id: ""          # empty = auto-generated
+mqtt_version: 4        # 4 = MQTT 3.1.1 | 5 = MQTT 5.0
+clean_session: true
+keepalive: 60
+
+# username: ""
+# password: ""
+
+connect_timeout_ms: 10000
+
+reconnect:
+  enabled: true
+  max_retries: 0         # 0 = unlimited
+  initial_delay_ms: 1000
+  max_delay_ms: 60000
+  backoff_multiplier: 2.0
+
+publisher:
+  default_topic: "mqtt/test"
+  default_qos: 0
+  queue_depth: 1000
+
+subscribers:
+  - topics:
+      - "mqtt/#"
+    qos: 0
+
+logging:
+  level: info            # trace | debug | info | warn | error | critical
+  file: ""               # empty = stdout only

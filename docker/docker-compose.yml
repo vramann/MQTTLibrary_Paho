@@ -1,0 +1,52 @@
+version: "3.9"
+
+services:
+  # ── Mosquitto MQTT broker ────────────────────────────────────────────────────
+  broker:
+    image: eclipse-mosquitto:2.0
+    container_name: mqtt-broker
+    ports:
+      - "1883:1883"
+      - "8883:8883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/certs:/mosquitto/certs:ro
+      - mqtt_data:/mosquitto/data
+      - mqtt_logs:/mosquitto/log
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/#", "-C", "1", "-i", "healthcheck", "-W", "3"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ── Publisher example ──────────────────────────────────────────────────────
+  publisher:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: mqtt-publisher
+    command: ["./examples/single_publisher", "configs/default.yaml"]
+    depends_on:
+      broker:
+        condition: service_healthy
+    environment:
+      - MQTT_BROKER_HOST=broker
+    restart: on-failure:5
+
+  # ── Subscriber example ─────────────────────────────────────────────────────
+  subscriber:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    container_name: mqtt-subscriber
+    command: ["./examples/single_subscriber", "configs/default.yaml"]
+    depends_on:
+      broker:
+        condition: service_healthy
+    restart: on-failure:5
+
+volumes:
+  mqtt_data:
+  mqtt_logs:
